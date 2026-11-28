@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EcrPublicLogin",
+      "Effect": "Allow",
+      "Action": ["ecr-public:GetAuthorizationToken", "sts:GetServiceBearerToken"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrPublicPush",
+      "Effect": "Allow",
+      "Action": [
+        "ecr-public:BatchCheckLayerAvailability",
+        "ecr-public:InitiateLayerUpload",
+        "ecr-public:UploadLayerPart",
+        "ecr-public:CompleteLayerUpload",
+        "ecr-public:PutImage"
+      ],
+      "Resource": "arn:aws:ecr-public::<ACCOUNT_ID>:repository/backend-simple"
+    },
+    {
+      "Sid": "LightsailDeploy",
+      "Effect": "Allow",
+      "Action": [
+        "lightsail:CreateContainerServiceDeployment",
+        "lightsail:GetContainerServices",
+        "lightsail:GetContainerServiceDeployments"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

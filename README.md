@@ -31,6 +31,59 @@ curl http://localhost:3000/api/saludo/Fabricio
 curl http://localhost:3000/health
 ```
 
+## Despliegue en AWS (CI/CD)
+
+Cada `push` a `main` ejecuta `.github/workflows/deploy.yml`, que:
+
+1. Construye la imagen Docker.
+2. La sube a **Amazon ECR Public** (`public.ecr.aws/j5r6s4e0/backend-simple`) con dos etiquetas: el SHA del commit y `latest`.
+3. Crea un nuevo despliegue en **Amazon Lightsail Container Service** (`backend-simple`) con la imagen del commit.
+4. Espera a que el despliegue quede `ACTIVE`.
+
+URL pública: https://backend-simple.asq5ahmpek94m.us-east-2.cs.amazonlightsail.com/
+
+Región: `us-east-2` (Ohio) para Lightsail; ECR Public siempre usa `us-east-1` para su API.
+
+> Nota: se usa ECR **Public** porque la cuenta (AWS Free Plan) no permite que Lightsail descargue imágenes de un repositorio ECR privado. La imagen no contiene secretos y el código ya es público en GitHub.
+
+### Configuración en GitHub (Settings → Secrets and variables → Actions)
+
+| Tipo | Nombre | Valor |
+|---|---|---|
+| Secret | `AWS_ACCESS_KEY_ID` | Access key del usuario IAM `github-actions-deployer` |
+| Secret | `AWS_SECRET_ACCESS_KEY` | Secret key del mismo usuario |
+| Variable | `AWS_REGION` | `us-east-2` |
+| Variable | `ECR_REGISTRY` | `public.ecr.aws/j5r6s4e0` |
+| Variable | `ECR_REPOSITORY` | `backend-simple` |
+| Variable | `LIGHTSAIL_SERVICE_NAME` | `backend-simple` |
+
+### Comandos AWS usados para crear la infraestructura
+
+```bash
+# Región por defecto
+aws configure set region us-east-2
+
+# 1. Repositorio público en ECR Public (su API solo existe en us-east-1)
+aws ecr-public create-repository --repository-name backend-simple --region us-east-1
+
+# 2. Primera imagen subida manualmente (imagen linux/amd64, sin attestations, como requiere Lightsail)
+aws ecr-public get-login-password --region us-east-1 | docker login --username AWS --password-stdin public.ecr.aws
+docker build --platform linux/amd64 --provenance=false --sbom=false -t public.ecr.aws/j5r6s4e0/backend-simple:latest .
+docker push public.ecr.aws/j5r6s4e0/backend-simple:latest
+
+# 3. Servicio de contenedores en Lightsail (plan nano, 1 nodo)
+aws lightsail create-container-service --service-name backend-simple --power nano --scale 1
+
+# 4. Primer despliegue (contenedor "app", puerto 3000, health check en /health)
+aws lightsail create-container-service-deployment --service-name backend-simple   --containers file://aws/containers.json --public-endpoint file://aws/endpoint.json
+
+# 5. Usuario IAM para GitHub Actions con permisos mínimos (ECR Public push + Lightsail deploy)
+aws iam create-user --user-name github-actions-deployer
+aws iam put-user-policy --user-name github-actions-deployer --policy-name DeployBackendSimple   --policy-document file://aws/deployer-policy.json
+aws iam create-access-key --user-name github-actions-deployer   # se guarda solo en GitHub Secrets
+```
+
+
 ## Endpoints
 
 ### 1. GET `/`

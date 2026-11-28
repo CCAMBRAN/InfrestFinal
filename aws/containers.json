@@ -1,0 +1,1 @@
+{ "app": { "image": "public.ecr.aws/j5r6s4e0/backend-simple:latest", "ports": { "3000": "HTTP" }, "environment": { "PORT": "3000", "NODE_ENV": "production" } } }
