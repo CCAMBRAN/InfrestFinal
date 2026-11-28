@@ -1,0 +1,18 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno / secretos
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Material de la materia (no forma parte del proyecto)
+*.pdf
+*.xlsx
+
+# Notas personales
+PLAN.md

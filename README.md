@@ -16,6 +16,21 @@ npm start
 
 El servidor queda escuchando en `http://0.0.0.0:3000`, accesible desde fuera de la VM usando su IP (ej. `http://IP_DE_TU_VM:3000`).
 
+## Ejecución con Docker
+
+```bash
+docker build -t backend-simple:1.0 .
+docker run --rm -p 3000:3000 backend-simple:1.0
+```
+
+Probar:
+
+```bash
+curl http://localhost:3000/
+curl http://localhost:3000/api/saludo/Fabricio
+curl http://localhost:3000/health
+```
+
 ## Endpoints
 
 ### 1. GET `/`
@@ -26,6 +41,7 @@ Devuelve un mensaje de bienvenida y la hora del servidor.
 {
   "mensaje": "Backend de prueba corriendo correctamente",
   "curso": "Infraestructura y Cómputo en la Nube",
+  "version": "1.0.0",
   "hora_servidor": "2026-09-15T18:32:10.123Z"
 }
 ```
@@ -40,6 +56,14 @@ Recibe un nombre por la URL y devuelve un saludo personalizado.
 {
   "mensaje": "Hola, Fabricio! Bienvenido a la práctica de Node.js."
 }
+```
+
+### 3. GET `/health`
+Endpoint de salud para el servicio de contenedores en la nube.
+
+**Ejemplo de respuesta:**
+```json
+{ "status": "ok" }
 ```
 
 ## Nota de firewall
