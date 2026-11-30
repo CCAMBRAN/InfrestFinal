@@ -9,10 +9,3 @@ node_modules/
 logs/
 *.log
 npm-debug.log*
-
-# Material de la materia (no forma parte del proyecto)
-*.pdf
-*.xlsx
-
-# Notas personales
-PLAN.md

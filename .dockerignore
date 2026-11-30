@@ -2,9 +2,6 @@ node_modules
 .git
 .gitignore
 .github
-*.pdf
-*.xlsx
-PLAN.md
 npm-debug.log
 Dockerfile
 .dockerignore
