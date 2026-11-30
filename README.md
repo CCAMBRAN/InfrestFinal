@@ -84,6 +84,10 @@ aws iam create-access-key --user-name github-actions-deployer   # se guarda solo
 ```
 
 
+## Pruebas con Postman
+
+La colección `postman/backend-simple.postman_collection.json` incluye las tres peticiones (`/`, `/api/saludo/{{nombre}}`, `/health`) con pruebas automáticas. Importarla en Postman (**File → Import**); la variable `base_url` ya apunta a la URL pública del servicio.
+
 ## Endpoints
 
 ### 1. GET `/`

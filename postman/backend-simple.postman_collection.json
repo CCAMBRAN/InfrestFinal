@@ -1,0 +1,90 @@
+{
+  "info": {
+    "name": "Backend simple - AWS Lightsail",
+    "description": "Pruebas de la API desplegada en Amazon Lightsail mediante GitHub Actions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://backend-simple.asq5ahmpek94m.us-east-2.cs.amazonlightsail.com" },
+    { "key": "nombre", "value": "Carlos" }
+  ],
+  "item": [
+    {
+      "name": "1. Bienvenida (GET /)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Incluye mensaje', () => pm.expect(body).to.have.property('mensaje'));",
+              "pm.test('Incluye version', () => pm.expect(body).to.have.property('version'));",
+              "pm.test('Incluye hora del servidor', () => pm.expect(body).to.have.property('hora_servidor'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Saludo personalizado (GET /api/saludo/:nombre)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/saludo/{{nombre}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "saludo", "{{nombre}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('El saludo incluye el nombre', () => {",
+              "  pm.expect(pm.response.json().mensaje).to.include(pm.collectionVariables.get('nombre'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Salud del servicio (GET /health)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('status = ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
